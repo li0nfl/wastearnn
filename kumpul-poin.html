@@ -1,0 +1,169 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<link rel="stylesheet" href="kumpul-poin.css">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=ABeeZee:ital@0;1&family=Momo+Trust+Display&family=Poppins:ital,wght@0,100;0,200;0,300;0,400;0,500;0,600;0,700;0,800;0,900;1,100;1,200;1,300;1,400;1,500;1,600;1,700;1,800;1,900&display=swap" rel="stylesheet">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=ABeeZee:ital@0;1&family=Momo+Trust+Display&family=Poppins:ital,wght@0,100;0,200;0,300;0,400;0,500;0,600;0,700;0,800;0,900;1,100;1,200;1,300;1,400;1,500;1,600;1,700;1,800;1,900&family=Unbounded:wght@200..900&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/7.0.1/css/all.min.css">
+<title>Poin Wastearn</title>
+</head>
+<body>
+
+<nav class="sticky-nav" style="position: fixed; top: 0; width: 100%; z-index: 1000; transition: 0.5s ease;">
+    <div class="navbar">
+        <a href="index.html"><img src="logo wastearn.PNG" alt=""></a>
+        <button class="hamburger-menu" id="hamburger-btn">
+            ☰
+        </button>
+        <div class="nav-list">
+            <ul class="lists">
+                <li><a href="index.html">Home</a></li>
+                <li><a href="about.html">About us</a></li>
+                <li><a href="kumpul-poin.html">PoinKu</a></li>
+            </ul>
+            </div>
+    </div>
+</nav>
+
+<div class="box">
+    <h1>Eco Points</h1>
+    <h2 id="totalPoin">Total Poin: 0</h2>
+
+    <select id="jenis" style="font-family: poppins;">
+        <option value="plastik">Plastik (10 poin)</option>
+        <option value="kertas">Kertas (5 poin)</option>
+        <option value="logam">Logam (20 poin)</option>
+        <option value="organik">Organik (3 poin)</option>
+    </select>
+
+    <input type="number" id="berat" placeholder="Berat (gram)">
+    <button onclick="tambahPoin()" style="font-family: poppins;">Kumpulkan</button>
+
+    <table id="riwayat">
+        <tr class="opsi-riwayat">
+            <th>Tanggal</th>
+            <th>Jenis</th>
+            <th>Berat</th>
+            <th>Poin</th>
+        </tr>
+    </table>
+
+    <button id="reset" onclick="resetData()">Reset Semua Data</button>
+</div>
+
+<footer>
+    <div class="container footer-grid" style="font-family: poppins;">
+        
+        <div class="footer-col logo-col">
+            <img src="logo wastearn.PNG" alt="Wastearn Logo Footer" class="footer-logo">
+            <p class="slogan">Recycle Responsibly. Earn Real Rewards.</p>
+        </div>
+
+        <div class="footer-col">
+            <h4>Tautan Cepat</h4>
+            <ul>
+                <li><a href="#">Home</a></li>
+                <li><a href="#services">Layanan Kami</a></li>
+                <li><a href="#about-us">Tentang Kami</a></li>
+                <li><a href="#poin-calculator">Hitung Poin</a></li>
+            </ul>
+        </div>
+
+        <div class="footer-col contact-col">
+            <h4>Hubungi Kami</h4>
+            <p><strong>Email:</strong> info@wastearn.id</p>
+            <p><strong>Telepon:</strong> (0361) 123456</p>
+        </div>
+
+        <div class="footer-col social-col">
+            <h4>Ikuti Kami</h4>
+            <div class="social-links">
+                <a href="#"><i class="fa-brands fa-facebook"></i></a>
+                <a href="#"><i class="fa-brands fa-square-instagram"></i></a>
+                <a href="#"><i class="fa-brands fa-tiktok"></i></a>
+            </div>
+        </div>
+    </div>
+
+    <div class="footer-copyright">
+        <p>&copy; 2025 Wastearn. All rights reserved.</p>
+    </div>
+</footer>
+
+<script>
+    let total = localStorage.getItem("poin") ? 
+                parseInt(localStorage.getItem("poin")) : 0;
+    let log = JSON.parse(localStorage.getItem("log")) || [];
+
+    document.getElementById("totalPoin").innerText = "Total Poin: " + total;
+    tampilkanRiwayat();
+
+    function tambahPoin(){
+        let jenis = document.getElementById("jenis").value;
+        let berat = parseInt(document.getElementById("berat").value);
+        if(!berat || berat <= 0){ alert("Masukkan berat dengan benar!"); return; }
+
+        let poinPerGram = {
+            plastik: 10,
+            kertas: 5,
+            logam: 20,
+            organik: 3
+        };
+
+        let poin = poinPerGram[jenis];
+
+        total += poin;
+        localStorage.setItem("poin", total);
+        document.getElementById("totalPoin").innerText = "Total Poin: " + total;
+
+        let data = {
+            tgl: new Date().toLocaleDateString(),
+            jenis: jenis,
+            berat: berat,
+            poin: poin
+        };
+        log.push(data);
+        localStorage.setItem("log", JSON.stringify(log));
+
+        tampilkanRiwayat();
+    }
+
+    function tampilkanRiwayat(){
+        let tabel = document.getElementById("riwayat");
+        tabel.innerHTML = `
+            <tr>
+                <th>Tanggal</th>
+                <th>Jenis</th>
+                <th>Berat</th>
+                <th>Poin</th>
+            </tr>
+        `;
+
+        log.forEach(row=>{
+            tabel.innerHTML += `
+                <tr>
+                    <td>${row.tgl}</td>
+                    <td>${row.jenis}</td>
+                    <td>${row.berat} g</td>
+                    <td>${row.poin}</td>
+                </tr>
+            `;
+        });
+    }
+
+    function resetData(){
+        if(confirm("Yakin ingin reset semua data?")){
+            localStorage.clear();
+            location.reload();
+        }
+    }
+</script>
+
+</body>
+</html>
